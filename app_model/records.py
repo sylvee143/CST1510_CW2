@@ -1,75 +1,69 @@
-"""
-records.py - Week 10: everything about the earthquake records.
-"""
+import pandas as pd
 
-def create_records_table(conn):
-    """Create the records table if it is not there yet."""
-    cur = conn.cursor()
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS records (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            time TEXT NOT NULL,
-            place TEXT,
-            mag REAL,
-            mag_type TEXT,
-            depth_km REAL,
-            latitude REAL,
-            longitude REAL
-        )
-    """)
-    conn.commit()
+TABLE = "records"
 
-def insert_record(conn, time, place, mag, mag_type, depth_km, latitude, longitude):
-    """INSERT one record. Returns the new row id."""
+
+def load_csv(conn, csv_path):
+    """Copy a CSV file into the records table (replacing what was there). Returns the number of rows."""
+    df = pd.read_csv(csv_path)
+    df.to_sql(TABLE, conn, if_exists="replace", index=False)
+    return len(df)
+
+
+def get_columns(conn):
+    """The column names of the records table."""
     cur = conn.cursor()
-    cur.execute(
-        """
-        INSERT INTO records (time, place, mag, mag_type, depth_km, latitude, longitude)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-        (time, place, mag, mag_type, depth_km, latitude, longitude),
-    )
-    conn.commit()
-    return cur.lastrowid
+    cur.execute(f"SELECT * FROM {TABLE} LIMIT 0")
+    return [column[0] for column in cur.description]
+
+
+def get_all_records(conn):
+    """Every row, as a table, with a row_id column at the front."""
+    return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", conn)
+
 
 def count_records(conn):
-    """COUNT every record."""
     cur = conn.cursor()
-    cur.execute("SELECT COUNT(*) FROM records")
+    cur.execute(f"SELECT COUNT(*) FROM {TABLE}")
     return cur.fetchone()[0]
 
-def get_records(conn, limit=None):
-    """SELECT all records (newest first)."""
-    cur = conn.cursor()
-    if limit is not None:
-        cur.execute("SELECT * FROM records ORDER BY time DESC LIMIT ?", (limit,))
-    else:
-        cur.execute("SELECT * FROM records ORDER BY time DESC")
-    return cur.fetchall()
 
-def get_records_above_avg(conn):
-    """SELECT only records where mag is above the average mag."""
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT * FROM records WHERE mag > (SELECT AVG(mag) FROM records)"
-    )
-    return cur.fetchall()
+def _check_column(conn, column):
+    """A ? can protect a value but not a column NAME, so names are checked against the real list."""
+    if column not in get_columns(conn):
+        raise ValueError(f"Unknown column: {column}")
 
-def get_record_by_id(conn, record_id):
-    """SELECT one record by its id, or None."""
-    cur = conn.cursor()
-    cur.execute("SELECT * FROM records WHERE id = ?", (record_id,))
-    return cur.fetchone()
 
-def delete_record(conn, record_id):
-    """DELETE one record by its id."""
+def search_records(conn, column, text):
+    """Rows where a column contains some text."""
+    _check_column(conn, column)
+    sql = f"SELECT rowid AS row_id, * FROM {TABLE} WHERE {column} LIKE ?"
+    return pd.read_sql(sql, conn, params=(f"%{text}%",))
+
+
+def add_record(conn, values):
+    """INSERT one row. 'values' is a dictionary {column: value}."""
+    for column in values:
+        _check_column(conn, column)
+    names = ", ".join(values)
+    marks = ", ".join("?" for _ in values)
     cur = conn.cursor()
-    cur.execute("DELETE FROM records WHERE id = ?", (record_id,))
+    cur.execute(f"INSERT INTO {TABLE} ({names}) VALUES ({marks})", tuple(values.values()))
+    conn.commit()
+
+
+def update_record(conn, row_id, column, value):
+    """UPDATE one value in one row. Returns how many rows changed (0 if the row_id does not exist)."""
+    _check_column(conn, column)
+    cur = conn.cursor()
+    cur.execute(f"UPDATE {TABLE} SET {column} = ? WHERE rowid = ?", (value, row_id))
     conn.commit()
     return cur.rowcount
 
-def clear_records(conn):
-    """DELETE every record. Used when we re-load the data."""
+
+def delete_record(conn, row_id):
+    """DELETE one row. Returns how many rows were deleted."""
     cur = conn.cursor()
-    cur.execute("DELETE FROM records")
+    cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
+    return cur.rowcount
