@@ -22,7 +22,7 @@ search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
-
+df = df.dropna(axis=1, how="all")        # drop empty columns
 # sort
 sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
