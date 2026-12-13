@@ -4,7 +4,23 @@ import pandas as pd
 from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
-
+st.markdown(f"""
+<style>
+.block-container {{
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0px !important;
+    background: rgba(0,0,0,0.55) !important;
+    border: none !important;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    padding: 20px 30px !important;
+    margin-top: 0px !important;
+    display: block !important;
+}}
+</style>
+""", unsafe_allow_html=True)
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
 

@@ -3,11 +3,25 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import count_records, get_all_records, get_columns, search_records
 from app_model.session import require_login
-
+st.markdown(f"""
+<style>
+.block-container {{
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0px !important;
+    background: rgba(0,0,0,0.55) !important;
+    border: none !important;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    padding: 20px 30px !important;
+    margin-top: 0px !important;
+    display: block !important;
+}}
+</style>
+""", unsafe_allow_html=True)
 st.set_page_config(page_title="Data", layout="wide")
 require_login()
-
-st.title("Data")
 conn = connect_database()
 
 try:
@@ -22,7 +36,7 @@ search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
-df = df.dropna(axis=1, how="all")        # drop empty columns
+df = df.dropna(axis=1, how="all")        # drop empty column
 # sort
 sort_column = st.selectbox("Sort by", df.columns)
 largest_first = st.checkbox("Largest first", value=True)
