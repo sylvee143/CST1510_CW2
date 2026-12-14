@@ -36,11 +36,13 @@ search_column = left.selectbox("Search in column", get_columns(conn))
 search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
-df = df.dropna(axis=1, how="all")        # drop empty column
+if len(df) > 0:
+    df = df.dropna(axis=1, how="all")  # drop empty column
 # sort
-sort_column = st.selectbox("Sort by", df.columns)
+sort_column = st.selectbox("Sort by", get_columns(conn))
 largest_first = st.checkbox("Largest first", value=True)
-df = df.sort_values(sort_column, ascending=not largest_first)
+if len(df) > 0 and sort_column in df.columns:
+    df = df.sort_values(sort_column, ascending=not largest_first)
 st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
 st.dataframe(df, hide_index=True)
 conn.close()
