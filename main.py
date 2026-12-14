@@ -150,7 +150,7 @@ else:
     login_tab, register_tab = st.tabs(["Log in", "Register"])
     with login_tab:
         with st.form("login_form"):
-            username = st.text_input("Username")
+            username = st.text_input("Login ID")
             password = st.text_input("Password", type="password")
             submitted = st.form_submit_button("Log in")
         if submitted:
@@ -163,7 +163,7 @@ else:
                 st.error(message)
     with register_tab:
         with st.form("register_form"):
-            new_name = st.text_input("Choose a username")
+            new_name = st.text_input("Choose a Login ID")
             new_password = st.text_input("Choose a password (8+ characters)", type="password")
             confirm = st.text_input("Confirm password", type="password")
             registered = st.form_submit_button("Register")
