@@ -3,6 +3,17 @@ import pandas as pd
 import numpy as np
 import base64, os
 
+# Stop browser remembering usernames - lecture requirement
+st.markdown("""
+<script>
+const inputs = window.parent.document.querySelectorAll('input');
+inputs.forEach(i => {
+  i.setAttribute('autocomplete', 'off');
+  i.setAttribute('autocorrect', 'off');
+});
+</script>
+""", unsafe_allow_html=True)
+
 st.set_page_config(page_title="CST1510 Data App", layout="wide")
 
 # --- Black + Gold theme ---
