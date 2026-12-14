@@ -162,15 +162,43 @@ else:
             else:
                 st.error(message)
     with register_tab:
-        with st.form("register_form"):
-            new_name = st.text_input("Choose a Login ID")
-            new_password = st.text_input("Choose a password (8+ characters)", type="password")
-            confirm = st.text_input("Confirm password", type="password")
-            registered = st.form_submit_button("Register")
-        if registered:
-            if new_password != confirm:
+         new_name = st.text_input("Choose a Login ID")
+         new_password = st.text_input("Choose a password (8+ characters)", type="password")
+
+    # --- Password requirements + Strength meter ---
+    st.caption("Password must be 8+ characters, with a number and a capital letter.")
+    import re
+    score = 0
+    if len(new_password) >= 8:
+        score += 1
+    if re.search(r"[A-Z]", new_password):
+        score += 1
+    if re.search(r"[0-9]", new_password):
+        score += 1
+    if re.search(r"[!@#$%^&*]", new_password):
+        score += 1
+
+    if new_password == "":
+        st.write("")
+    elif score <= 1:
+        st.markdown("**Strength: Weak** 🔴")
+        st.progress(25)
+    elif score == 2:
+        st.markdown("**Strength: Medium** 🟡")
+        st.progress(50)
+    elif score == 3:
+        st.markdown("**Strength: Strong** 🟢")
+        st.progress(75)
+    else:
+        st.markdown("**Strength: Very Strong** 🟢🟢")
+        st.progress(100)
+
+    confirm = st.text_input("Confirm password", type="password")
+    registered = st.button("Register")
+if registered:
+    if new_password != confirm:
                 st.error("The two passwords do not match.")
-            else:
+    else:
                 ok, message = register_user(conn, new_name, new_password)
                 if ok:
                     st.success(message)
