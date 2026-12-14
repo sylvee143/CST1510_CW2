@@ -43,45 +43,6 @@ except Exception:
 
            
 
-    
-    if st.session_state.get("logged_in", False):
-        st.success(f"Welcome, {st.session_state.get('username','admin')}!")
-        st.markdown("Use left sidebar: Data • Dashboard • Manage")
-        if st.button("Log out"):
-            st.session_state["logged_in"] = False
-            st.rerun()
-    else:
-        # Use your existing login function if you have it
-        u = st.text_input("Username", key="home_u")
-        p = st.text_input("Password", type="password", key="home_p")
-        tab1, tab2 = st.tabs(["Log in", "Register"])
-        with tab1:
-            if st.button("Log in"):
-                try:
-                    # Try your project login
-                    from app_model.session import login_user
-                    ok, msg = login_user(u, p)
-                except Exception:
-                    try:
-                        users = pd.read_csv("Data/users.csv")
-                        ok = ((users["username"] == u) & (users["password"] == p)).any()
-                        msg = "Login successful!" if ok else "Wrong username or password"
-                    except:
-                        ok = False
-                        msg = "Wrong username or password"
-                if ok:
-                    st.session_state["logged_in"] = True
-                    st.session_state["username"] = u
-                    st.success("Login successful!")  # GREEN
-                    st.rerun()
-                else:
-                    st.error(msg)  # RED
-        with tab2:
-            u2 = st.text_input("New username", key="home_reg_u")
-            p2 = st.text_input("New password", type="password", key="home_reg_p")
-            if st.button("Register"):
-                st.success("Registered! Now log in on the Log in tab.")
-
 # --- background image ---
 with open("background.jpg", "rb") as f:
     bg = base64.b64encode(f.read()).decode()
