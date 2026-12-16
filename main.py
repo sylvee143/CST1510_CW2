@@ -161,8 +161,8 @@ else:
     login_tab, register_tab = st.tabs(["Log in", "Register"])
     with login_tab:
         with st.form("login_form"):
-            username = st.text_input("Login ID")
-            password = st.text_input("Password", type="password")
+            username = st.text_input("Login ID", key="login_username")
+            password = st.text_input("Password", type="password", key="login_password")
             submitted = st.form_submit_button("Log in")
         if submitted:
             ok, message = login_user(conn, username, password)
@@ -173,8 +173,8 @@ else:
             else:
                 st.error(message)
     with register_tab:
-        new_name = st.text_input("Choose a Login ID")
-        new_password = st.text_input("Choose a password (8+ characters)", type="password")
+        new_name = st.text_input("Choose a Login ID", key="register_username")
+        new_password = st.text_input("Choose a password (8+ characters)", type="password", key="register_password")
 
         # --- Password requirements + Strength meter ---
         st.caption("Password must be 8+ characters, with a number and a capital letter.")
@@ -204,7 +204,7 @@ else:
             st.markdown("**Strength: Very Strong** 🟢🟢")
             st.progress(100)
 
-        confirm = st.text_input("Confirm password", type="password")
+        confirm = st.text_input("Confirm password", type="password", key="register_confirm")
         registered = st.button("Register")
         if registered:
             if new_password != confirm:
