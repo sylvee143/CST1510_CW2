@@ -1,16 +1,23 @@
-# CST1510 CW2 - Earthquake App
+# Earthquake Monitoring Data App
 
-A Streamlit app to explore 500 earthquake records, manage records, and ask AI questions about the data. It is for anyone who wants to search, filter, and understand abiut the earthquake data without writing code.
+GitHub Repository: https://github.com/sylvee143/CST1510_CW2
+Live app: https://cst1510-cw2.streamlit.app
 
-**Data:** 500 most recent earthquakes with magnitude 2.5+ from the USGS Earthquake Catalog API (https://earthquake.usgs.gov/fdsnws/event/1/query), saved to `DATA/raw.csv` by `fetch_data.py`
+Look at earthquakes around the world. Filter them, see them on a map, change records, and ask the AI about the data you are looking at.
 
-## How to run
+Data is from USGS, 500 most recent quakes.
 
-1. Open this folder in VS Code
-2. In Terminal, run:
+## What it does
+
+Make an account, log in, then you can use it.
+
+Data shows the table, with search and a mag slider. Dashboard shows the map and charts. Manage lets you add, edit, or delete a record, with validation. Ask AI answers only from the filtered data you are looking at. It shows only the latest answer, no history.
+
+You can download the filtered data as CSV.
+
+## Install
+
+You need Python 3.11 or newer. I used 3.13 locally.
 
 ```bash
-python -m pip install -r requirements.txt
-python fetch_data.py   # get the data from the API
-python load_data.py    # put it in the database
-streamlit run main.py  # start the app
+pip install -r requirements.txt
