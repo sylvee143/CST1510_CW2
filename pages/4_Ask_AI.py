@@ -40,26 +40,18 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` first.")
     st.stop()
 
-if "chat" not in st.session_state:
-    st.session_state["chat"] = []
-
-for message in st.session_state["chat"]:
-    with st.chat_message(message["role"]):
-        st.write(message["content"])
+if "latest_answer" not in st.session_state:
+    st.session_state["latest_answer"] = ""
 
 question = st.chat_input("Ask a question about the data")
 if question:
-    with st.chat_message("user"):
-        st.write(question)
     with st.spinner("Thinking..."):
-        answer = ask_ai(question, df, api_key, st.session_state["chat"])
-    with st.chat_message("assistant"):
-        st.write(answer)
-    st.session_state["chat"] += [
-        {"role": "user", "content": question},
-        {"role": "assistant", "content": answer},
-    ]
+        answer = ask_ai(question, df, api_key)
+    st.session_state["latest_answer"] = answer
 
-if st.session_state["chat"] and st.button("Clear chat"):
-    st.session_state["chat"] = []
+if st.session_state["latest_answer"]:
+    st.write(st.session_state["latest_answer"])
+
+if st.button("Clear"):
+    st.session_state["latest_answer"] = ""
     st.rerun()
