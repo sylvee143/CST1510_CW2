@@ -126,7 +126,17 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+from app_model.records import count_records, load_csv
 
+try:
+    n = count_records(conn)
+except Exception:
+    n = 0
+
+if n == 0:
+    csv_path = Path(__file__).parent / "raw.csv"
+    if csv_path.exists():
+        load_csv(conn, csv_path)
 
 
 import pandas as pd

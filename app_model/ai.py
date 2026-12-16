@@ -39,7 +39,7 @@ def make_client(api_key):
         return OpenAI(base_url=settings["base_url"], api_key=api_key)
     return OpenAI(api_key=api_key)
 
-def ask_ai(question, df, api_key, history=None, client=None):
+def ask_ai(question, df, api_key,  client=None):
     """Ask the AI about the data. Returns a string answer."""
     if client is None:
         if not api_key:
@@ -50,7 +50,6 @@ def ask_ai(question, df, api_key, history=None, client=None):
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "system", "content": build_data_summary(df)},
     ]
-    messages += history or []
     messages.append({"role": "user", "content": question})
 
     try:
