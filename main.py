@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import base64, os
+from pathlib import Path
 
 # Stop browser remembering usernames - lecture requirement
 st.markdown("""
